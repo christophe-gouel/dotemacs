@@ -2590,28 +2590,6 @@ the function will prompt the user to select a default audio device before runnin
    ;; LSP multiplexer
    (rass . "pipx install rassumfrassum")))
 
-(use-package poly-markdown
-  :ensure t
-  :custom
-  (poly-markdown-enable-latex-math nil)
-  :bind (:map polymode-eval-map ("p" . quarto-preview)))
-
-(use-package poly-R
-  :ensure t
-  :mode ("\\.Rmd" . poly-markdown+r-mode))
-
-(unless (package-installed-p 'quarto-mode)
-  (package-vc-install
-   '(quarto-mode
-     :url "https://github.com/christophe-gouel/quarto-emacs"
-     :branch "transient"
-     :rev :last-release)))
-(use-package quarto-mode
-  :ensure t
-  :defer t
-  ;; :load-path "~/Documents/git_projects/code/quarto-emacs"
-  )
-
 (use-package edit-indirect
   :ensure t
   :defer t)

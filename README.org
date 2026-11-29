@@ -3311,7 +3311,18 @@ Support for Copilot Chat
 
 *** Literate programming
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle no
+(eval-after-load "poly-noweb"
+  '(progn
+     ;; Find the keylist customization and fix it
+     (when (boundp 'poly-noweb-mode)
+       ;; This assumes polymode uses a plist in its struct/class definition.
+       (let ((pm (symbol-value 'poly-noweb-mode)))
+         ;; Fix :keylist if needed
+         (when (and (listp pm)
+                    (member '("<" . poly-noweb-electric-<) (plist-get pm :keylist)))
+           (plist-put pm :keylist '("<" poly-noweb-electric-<)))))))
+
 (use-package poly-markdown
   :ensure t
   :custom
