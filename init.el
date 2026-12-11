@@ -1405,6 +1405,20 @@ available; with prefix argument ABSOLUTE, use the absolute path."
   ;; Rewrite
   (eca-rewrite-finished-action 'merge)
   :config
+  ;; TEMP: code to jump immediately to the prompt when typing in the
+  ;; conversation. If it works without problem, I should propose the idea
+  ;; upstream.
+  (defun my-eca-chat-type-at-prompt ()
+    "Move to the end of the ECA prompt before typing in read-only history."
+    (when (and eca-chat-read-only-history
+               (eq this-command 'self-insert-command))
+      (let ((end (eca-chat--read-only-end-point)))
+        (when (and end (< (point) end))
+          (deactivate-mark)
+          (goto-char (point-max))))))
+  (defun my-eca-chat-enable-type-at-prompt ()
+    "Redirect typing to the prompt in the current ECA chat buffer."
+    (add-hook 'pre-command-hook #'my-eca-chat-type-at-prompt nil t))
   (defun my-eca-proofread ()
     "Proofread the current text with ECA."
     (interactive)
@@ -1431,15 +1445,11 @@ available; with prefix argument ABSOLUTE, use the absolute path."
     "w" '("Workspaces"                . eca-workspaces)
     "." '("Transient"                 . eca-transient-menu))
   :bind-keymap ("C-c e" . eca-operation-map)
-  ;; :bind
-  ;; (:map eca-chat-mode-map
-  ;; 	("RET"      . eca-chat--key-pressed-newline)
-  ;; 	("<return>" . eca-chat--key-pressed-newline)
-  ;; 	("C-c C-c"  . eca-chat--key-pressed-return))
   :hook
   (eca-chat-mode . (lambda () (setq-local math-preview-tex-marks-inline
    '(("\\(" "\\)" 0 nil nil)))))
   (eca-chat-mode . (lambda () (setq-local show-trailing-whitespace nil)))
+  (eca-chat-mode . my-eca-chat-enable-type-at-prompt)
   (eca-chat-finished . math-preview-all))
 
 (use-package mcp
