@@ -534,7 +534,8 @@ current buffer within the project or the current directory if not in a project."
   :after outline
   :hook (outline-minor-mode . my-outline-minor-faces-mode-maybe))
 
-(setopt auto-compression-mode t	 ; auto-compress and decompress compressed files
+(setopt async-shell-command-buffer 'new-buffer ; Don't ask for using a new buffer for async commands
+	auto-compression-mode t	 ; auto-compress and decompress compressed files
 	auth-sources '("~/.authinfo")	; Define file that stores secrets
         backup-directory-alist '(("." . "~/.emacs.d/backup"))
         case-fold-search t		; recherche sans égard à la casse
@@ -1524,16 +1525,6 @@ LSP completion still applies everywhere else."
   ((markdown-mode markdown-ts-mode org-mode) . my-citar-capf-setup)
   (eglot-managed-mode . my-citar-capf-priority)
   :config
-  ;; WORKAROUND (2026-11-25): `citar-capf' uses
-  ;; `citar-markdown-citation-key-regexp', defined in citar-markdown.el, which
-  ;; it does not require.  That file is otherwise only loaded through its
-  ;; autoloaded functions, so until some citar markdown command has run,
-  ;; completion signals (void-variable citar-markdown-citation-key-regexp) in
-  ;; markdown, org, and LaTeX buffers alike.  Upstream regression from
-  ;; https://github.com/emacs-citar/citar/pull/899.
-  ;; REMOVE after upgrading citar past the merge of
-  ;; https://github.com/emacs-citar/citar/pull/900.
-  (require 'citar-markdown)
   (defun citar-insert-citation-with-prefix-arg ()
     (interactive)
     (let ((current-prefix-arg '(4)))
