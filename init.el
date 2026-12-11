@@ -1671,10 +1671,13 @@ Returns t if it handled indentation."
                (not (texmathp)))
       (call-interactively #'markdown-cycle)
       t)) ;; Return t to prevent further TAB handling
-  (defun my-slow-company ()
-    "Slow down company for a better use of CDLaTeX"
-    (make-local-variable 'company-idle-delay)
-		  (setq company-idle-delay 0.3))
+  (defun my-cdlatex-markdown-ts-tab ()
+    "Fix tab in markdown-ts-mode.
+For use in `cdlatex-tab-hook`: run `markdown-ts-outline-cycle` on TAB outside math mode in markdown-ts-mode."
+    (when (and (derived-mode-p 'markdown-ts-mode)
+               (not (texmathp)))
+      (call-interactively #'markdown-ts-outline-cycle)
+      t)) ;; Return t to prevent further TAB handling
   :custom
   (cdlatex-math-modify-prefix "§")
   (cdlatex-use-dollar-to-ensure-math nil) ; Use \( rather than $
@@ -1694,10 +1697,10 @@ Returns t if it handled indentation."
   (cdlatex-takeover-parenthesis nil)
   :hook
   ((LaTeX-mode markdown-mode markdown-ts-mode) . turn-on-cdlatex)
-  ;; ((LaTeX-mode org-mode) . my-slow-company)
   (org-mode . turn-on-org-cdlatex)
   (cdlatex-tab . my-cdlatex-latex-tab)
-  (cdlatex-tab . my-cdlatex-markdown-tab))
+  (cdlatex-tab . my-cdlatex-markdown-tab)
+  (cdlatex-tab . my-cdlatex-markdown-ts-tab))
 
 (use-package rainbow-csv
   :vc (:url "https://github.com/emacs-vs/rainbow-csv"
