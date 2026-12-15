@@ -2396,7 +2396,64 @@ Keep TeX buffers unfolded throughout an Ediff comparison.
   (add-to-list 'TeX-fold-begin-end-spec-list '((TeX-fold-format-theorem-environment . "◼") ("figure"))))
 #+end_src
 
-Use svg for previews. Much slower than png, but it is not blurry on MacOS.
+On Retina displays, render PNG previews at the frame's backing resolution and scale them back to their original size when drawing. This keeps the PNG backend without enlarging the math or falling back to SVG.
+
+#+begin_src emacs-lisp
+(defvar preview-image-type)
+(defvar preview-resolution)
+(defvar preview-gs-options)
+
+(defvar-local my-preview-pixel-ratio 1.0
+  "Physical pixels per logical pixel for the current AUCTeX preview run.")
+
+(defun my-preview-record-pixel-ratio (geometry)
+  "Append the initiating frame's pixel ratio to GEOMETRY."
+  (append geometry
+          (list (if (and (eq (window-system) 'ns)
+                         (fboundp 'frame-scale-factor)
+                         (memq 'scale (image-transforms-p)))
+                    (frame-scale-factor)
+                  1.0))))
+
+(defun my-preview-set-pixel-ratio (geometry)
+  "Restore the pixel ratio from GEOMETRY in the converter buffer."
+  (setq my-preview-pixel-ratio (or (nth 3 geometry) 1.0)))
+
+(defun my-preview-retina-png (open &rest args)
+  "Call OPEN with ARGS at backing resolution for Retina PNG previews."
+  (if (and (eq preview-image-type 'png) (> my-preview-pixel-ratio 1.0))
+      (let ((preview-resolution
+             (cons (* my-preview-pixel-ratio (car preview-resolution))
+                   (* my-preview-pixel-ratio (cdr preview-resolution))))
+            ;; Lighter antialiasing keeps the higher-resolution render fast.
+            (preview-gs-options
+             (mapcar (lambda (option)
+                       (pcase option
+                         ("-dTextAlphaBits=4" "-dTextAlphaBits=2")
+                         ("-dGraphicsAlphaBits=4" "-dGraphicsAlphaBits=2")
+                         (_ option)))
+                     preview-gs-options)))
+        (apply open args))
+    (apply open args)))
+
+(defun my-preview-retina-icon (icon)
+  "Set ICON to display a Retina PNG at its original logical size."
+  (when (and (eq preview-image-type 'png)
+             (> my-preview-pixel-ratio 1.0)
+             (eq (nth 2 icon) 'png))
+    (setcdr (car icon)
+            (plist-put (cdar icon) :scale (/ 1.0 my-preview-pixel-ratio))))
+  icon)
+
+(with-eval-after-load 'preview
+  (when (eq system-type 'darwin)
+    (advice-add 'preview-get-geometry :filter-return #'my-preview-record-pixel-ratio)
+    (advice-add 'preview-set-geometry :after #'my-preview-set-pixel-ratio)
+    (advice-add 'preview-gs-open :around #'my-preview-retina-png)
+    (advice-add 'preview-create-icon :filter-return #'my-preview-retina-icon)))
+#+end_src
+
+SVG previews remain an optional, slower, alternative to PNG.
 
 #+begin_src emacs-lisp :tangle no
 (use-package preview-dvisvgm
@@ -2416,11 +2473,7 @@ Use svg for previews. Much slower than png, but it is not blurry on MacOS.
   (preview-default-option-list '("displaymath" "textmath"))
   (preview-default-preamble
    '("\\RequirePackage[" ("," . preview-default-option-list)
-     "]{preview}[2004/11/05]" "\\usepackage{nccmath}" "\\everydisplay{\\fleqn}"))
-  :config
-  (if (equal system-type 'gnu/linux)
-      (setopt preview-scale-function 0.7)
-    (setopt preview-scale-function 1.5)))
+     "]{preview}[2004/11/05]" "\\usepackage{nccmath}" "\\everydisplay{\\fleqn}")))
 #+end_src
 
 
