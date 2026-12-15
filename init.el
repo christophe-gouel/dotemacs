@@ -1864,14 +1864,29 @@ For use in `cdlatex-tab-hook`: run `markdown-ts-outline-cycle` on TAB outside ma
 (defvar-local my-preview-pixel-ratio 1.0
   "Physical pixels per logical pixel for the current AUCTeX preview run.")
 
+(defun my-preview-font-dpi (frame)
+  "Return the effective logical DPI of FRAME's preview reference font."
+  (let* ((font (face-font 'preview-reference-face frame ?M))
+         (info (and (stringp font) (font-info font frame)))
+         (pixels (and info (aref info 2)))
+         (decipoints (face-attribute 'preview-reference-face :height frame 'default)))
+    (when (and (numberp pixels) (> pixels 0)
+               (numberp decipoints) (> decipoints 0))
+      (/ (* 720.0 pixels) decipoints))))
+
 (defun my-preview-record-pixel-ratio (geometry)
-  "Append the initiating frame's pixel ratio to GEOMETRY."
-  (append geometry
-          (list (if (and (eq (window-system) 'ns)
-                         (fboundp 'frame-scale-factor)
+  "Use the frame's font DPI for PNGs and append its backing ratio to GEOMETRY."
+  (let* ((frame (selected-frame))
+         (ns-p (eq (window-system frame) 'ns))
+         (dpi (and ns-p (eq preview-image-type 'png) (my-preview-font-dpi frame)))
+         (ratio (if (and ns-p (fboundp 'frame-scale-factor)
                          (memq 'scale (image-transforms-p)))
-                    (frame-scale-factor)
-                  1.0))))
+                    (frame-scale-factor frame)
+                  1.0)))
+    (list (nth 0 geometry)
+          (if dpi (cons dpi dpi) (nth 1 geometry))
+          (nth 2 geometry)
+          ratio)))
 
 (defun my-preview-set-pixel-ratio (geometry)
   "Restore the pixel ratio from GEOMETRY in the converter buffer."
@@ -1919,7 +1934,8 @@ For use in `cdlatex-tab-hook`: run `markdown-ts-outline-cycle` on TAB outside ma
   (preview-default-option-list '("displaymath" "textmath"))
   (preview-default-preamble
    '("\\RequirePackage[" ("," . preview-default-option-list)
-     "]{preview}[2004/11/05]" "\\usepackage{nccmath}" "\\everydisplay{\\fleqn}")))
+     "]{preview}[2004/11/05]" "\\usepackage{nccmath}" "\\everydisplay{\\fleqn}"))
+  (preview-scale-function 1.2))
 
 (defun markdown-prettify-symbols-compose-p (start end match)
   "Return non-nil when the matched symbol is in TeX math outside a table."

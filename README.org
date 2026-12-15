@@ -2396,7 +2396,7 @@ Keep TeX buffers unfolded throughout an Ediff comparison.
   (add-to-list 'TeX-fold-begin-end-spec-list '((TeX-fold-format-theorem-environment . "◼") ("figure"))))
 #+end_src
 
-On Retina displays, render PNG previews at the frame's backing resolution and scale them back to their original size when drawing. This keeps the PNG backend without enlarging the math or falling back to SVG.
+On macOS, size PNG previews using the frame's font metrics rather than the monitor's physical dimensions. Render at the frame's backing resolution for sharpness and scale the image back to its logical size when drawing. Both values are measured when previews are generated, so regenerate them after moving the frame to another display.
 
 #+begin_src emacs-lisp
 (defvar preview-image-type)
@@ -2406,14 +2406,29 @@ On Retina displays, render PNG previews at the frame's backing resolution and sc
 (defvar-local my-preview-pixel-ratio 1.0
   "Physical pixels per logical pixel for the current AUCTeX preview run.")
 
+(defun my-preview-font-dpi (frame)
+  "Return the effective logical DPI of FRAME's preview reference font."
+  (let* ((font (face-font 'preview-reference-face frame ?M))
+         (info (and (stringp font) (font-info font frame)))
+         (pixels (and info (aref info 2)))
+         (decipoints (face-attribute 'preview-reference-face :height frame 'default)))
+    (when (and (numberp pixels) (> pixels 0)
+               (numberp decipoints) (> decipoints 0))
+      (/ (* 720.0 pixels) decipoints))))
+
 (defun my-preview-record-pixel-ratio (geometry)
-  "Append the initiating frame's pixel ratio to GEOMETRY."
-  (append geometry
-          (list (if (and (eq (window-system) 'ns)
-                         (fboundp 'frame-scale-factor)
+  "Use the frame's font DPI for PNGs and append its backing ratio to GEOMETRY."
+  (let* ((frame (selected-frame))
+         (ns-p (eq (window-system frame) 'ns))
+         (dpi (and ns-p (eq preview-image-type 'png) (my-preview-font-dpi frame)))
+         (ratio (if (and ns-p (fboundp 'frame-scale-factor)
                          (memq 'scale (image-transforms-p)))
-                    (frame-scale-factor)
-                  1.0))))
+                    (frame-scale-factor frame)
+                  1.0)))
+    (list (nth 0 geometry)
+          (if dpi (cons dpi dpi) (nth 1 geometry))
+          (nth 2 geometry)
+          ratio)))
 
 (defun my-preview-set-pixel-ratio (geometry)
   "Restore the pixel ratio from GEOMETRY in the converter buffer."
@@ -2473,7 +2488,8 @@ SVG previews remain an optional, slower, alternative to PNG.
   (preview-default-option-list '("displaymath" "textmath"))
   (preview-default-preamble
    '("\\RequirePackage[" ("," . preview-default-option-list)
-     "]{preview}[2004/11/05]" "\\usepackage{nccmath}" "\\everydisplay{\\fleqn}")))
+     "]{preview}[2004/11/05]" "\\usepackage{nccmath}" "\\everydisplay{\\fleqn}"))
+  (preview-scale-function 1.2))
 #+end_src
 
 
