@@ -1877,16 +1877,16 @@ For use in `cdlatex-tab-hook`: run `markdown-ts-outline-cycle` on TAB outside ma
 (defun my-preview-record-pixel-ratio (geometry)
   "Use the frame's font DPI for PNGs and append its backing ratio to GEOMETRY."
   (let* ((frame (selected-frame))
-         (ns-p (eq (window-system frame) 'ns))
-         (dpi (and ns-p (eq preview-image-type 'png) (my-preview-font-dpi frame)))
-         (ratio (if (and ns-p (fboundp 'frame-scale-factor)
-                         (memq 'scale (image-transforms-p)))
-                    (frame-scale-factor frame)
-                  1.0)))
+         (png-p (and (display-graphic-p frame) (eq preview-image-type 'png)))
+         (dpi (and png-p (my-preview-font-dpi frame)))
+         (ratio (and png-p (fboundp 'frame-scale-factor)
+                     (fboundp 'image-transforms-p)
+                     (memq 'scale (image-transforms-p frame))
+                     (frame-scale-factor frame))))
     (list (nth 0 geometry)
           (if dpi (cons dpi dpi) (nth 1 geometry))
           (nth 2 geometry)
-          ratio)))
+          (if (and (numberp ratio) (> ratio 1.0)) ratio 1.0))))
 
 (defun my-preview-set-pixel-ratio (geometry)
   "Restore the pixel ratio from GEOMETRY in the converter buffer."
@@ -1919,11 +1919,10 @@ For use in `cdlatex-tab-hook`: run `markdown-ts-outline-cycle` on TAB outside ma
   icon)
 
 (with-eval-after-load 'preview
-  (when (eq system-type 'darwin)
-    (advice-add 'preview-get-geometry :filter-return #'my-preview-record-pixel-ratio)
-    (advice-add 'preview-set-geometry :after #'my-preview-set-pixel-ratio)
-    (advice-add 'preview-gs-open :around #'my-preview-retina-png)
-    (advice-add 'preview-create-icon :filter-return #'my-preview-retina-icon)))
+  (advice-add 'preview-get-geometry :filter-return #'my-preview-record-pixel-ratio)
+  (advice-add 'preview-set-geometry :after #'my-preview-set-pixel-ratio)
+  (advice-add 'preview-gs-open :around #'my-preview-retina-png)
+  (advice-add 'preview-create-icon :filter-return #'my-preview-retina-icon))
 
 (use-package preview
   :ensure nil

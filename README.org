@@ -2396,7 +2396,7 @@ Keep TeX buffers unfolded throughout an Ediff comparison.
   (add-to-list 'TeX-fold-begin-end-spec-list '((TeX-fold-format-theorem-environment . "◼") ("figure"))))
 #+end_src
 
-On macOS, size PNG previews using the frame's font metrics rather than the monitor's physical dimensions. Render at the frame's backing resolution for sharpness and scale the image back to its logical size when drawing. Both values are measured when previews are generated, so regenerate them after moving the frame to another display.
+Size PNG previews using the graphical frame's font metrics rather than the monitor's physical dimensions. If Emacs reports a backing scale and supports image scaling, render at the higher resolution and display the image at its logical size; otherwise render at 1×. Both values are measured when previews are generated, so regenerate them after moving the frame to another display. Tested on macOS only.
 
 #+begin_src emacs-lisp
 (defvar preview-image-type)
@@ -2419,16 +2419,16 @@ On macOS, size PNG previews using the frame's font metrics rather than the monit
 (defun my-preview-record-pixel-ratio (geometry)
   "Use the frame's font DPI for PNGs and append its backing ratio to GEOMETRY."
   (let* ((frame (selected-frame))
-         (ns-p (eq (window-system frame) 'ns))
-         (dpi (and ns-p (eq preview-image-type 'png) (my-preview-font-dpi frame)))
-         (ratio (if (and ns-p (fboundp 'frame-scale-factor)
-                         (memq 'scale (image-transforms-p)))
-                    (frame-scale-factor frame)
-                  1.0)))
+         (png-p (and (display-graphic-p frame) (eq preview-image-type 'png)))
+         (dpi (and png-p (my-preview-font-dpi frame)))
+         (ratio (and png-p (fboundp 'frame-scale-factor)
+                     (fboundp 'image-transforms-p)
+                     (memq 'scale (image-transforms-p frame))
+                     (frame-scale-factor frame))))
     (list (nth 0 geometry)
           (if dpi (cons dpi dpi) (nth 1 geometry))
           (nth 2 geometry)
-          ratio)))
+          (if (and (numberp ratio) (> ratio 1.0)) ratio 1.0))))
 
 (defun my-preview-set-pixel-ratio (geometry)
   "Restore the pixel ratio from GEOMETRY in the converter buffer."
@@ -2461,11 +2461,10 @@ On macOS, size PNG previews using the frame's font metrics rather than the monit
   icon)
 
 (with-eval-after-load 'preview
-  (when (eq system-type 'darwin)
-    (advice-add 'preview-get-geometry :filter-return #'my-preview-record-pixel-ratio)
-    (advice-add 'preview-set-geometry :after #'my-preview-set-pixel-ratio)
-    (advice-add 'preview-gs-open :around #'my-preview-retina-png)
-    (advice-add 'preview-create-icon :filter-return #'my-preview-retina-icon)))
+  (advice-add 'preview-get-geometry :filter-return #'my-preview-record-pixel-ratio)
+  (advice-add 'preview-set-geometry :after #'my-preview-set-pixel-ratio)
+  (advice-add 'preview-gs-open :around #'my-preview-retina-png)
+  (advice-add 'preview-create-icon :filter-return #'my-preview-retina-icon))
 #+end_src
 
 SVG previews remain an optional, slower, alternative to PNG.
