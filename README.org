@@ -161,7 +161,7 @@ Enable tooltip
 (defun my-screen-27 ()
   "Adjust font for 27 inch screen."
   (interactive)
-  (set-face-attribute 'default nil :family "JetBrainsMono NF" :height 140)
+  (set-face-attribute 'default nil :family "JetBrainsMono NF" :height 150)
   (set-frame-parameter nil 'fullscreen 'maximized))
 (defun my-screen-default ()
   "Adjust font for default screen."
@@ -2403,12 +2403,14 @@ Keep TeX buffers unfolded throughout an Ediff comparison.
   (add-to-list 'TeX-fold-begin-end-spec-list '((TeX-fold-format-theorem-environment . "◼") ("figure"))))
 #+end_src
 
-Size PNG previews using the graphical frame's font metrics rather than the monitor's physical dimensions. If Emacs reports a backing scale and supports image scaling, render at the higher resolution and display the image at its logical size; otherwise render at 1×. Both values are measured when previews are generated, so regenerate them after moving the frame to another display. Tested on macOS only.
+Size PNG previews using the graphical frame's font metrics rather than the monitor's physical dimensions. If Emacs reports a backing scale and supports image scaling, render at the higher resolution and display the image at its logical size; otherwise render at 1×. Preview generation also uses the zoom level of the buffer that starts it. Regenerate previews after zooming or moving the frame to another display. Tested on macOS only.
 
 #+begin_src emacs-lisp
 (defvar preview-image-type)
 (defvar preview-resolution)
 (defvar preview-gs-options)
+(defvar text-scale-mode-amount)
+(defvar text-scale-mode-step)
 
 (defvar-local my-preview-pixel-ratio 1.0
   "Physical pixels per logical pixel for the current AUCTeX preview run.")
@@ -2428,12 +2430,18 @@ Size PNG previews using the graphical frame's font metrics rather than the monit
   (let* ((frame (selected-frame))
          (png-p (and (display-graphic-p frame) (eq preview-image-type 'png)))
          (dpi (and png-p (my-preview-font-dpi frame)))
+         (resolution (if dpi (cons dpi dpi) (nth 1 geometry)))
+         (zoom (if (and png-p (bound-and-true-p text-scale-mode))
+                   (expt text-scale-mode-step text-scale-mode-amount)
+                 1))
          (ratio (and png-p (fboundp 'frame-scale-factor)
                      (fboundp 'image-transforms-p)
                      (memq 'scale (image-transforms-p frame))
                      (frame-scale-factor frame))))
     (list (nth 0 geometry)
-          (if dpi (cons dpi dpi) (nth 1 geometry))
+          (if (= zoom 1)
+              resolution
+            (cons (* zoom (car resolution)) (* zoom (cdr resolution))))
           (nth 2 geometry)
           (if (and (numberp ratio) (> ratio 1.0)) ratio 1.0))))
 
@@ -2488,6 +2496,14 @@ SVG previews remain an optional, slower, alternative to PNG.
 (use-package preview
   :ensure nil
   :after latex
+  :config
+  ;; Match the preview scale to the editor font and the document's base font
+  ;; size. Keep a 10% boost over AUCTeX's face-based scale to preserve the
+  ;; preferred size with a 12-point editor font and an 11-point document.
+  (defun my-preview-scale-from-face ()
+    "Return AUCTeX's face-based scale function with a 10% boost."
+    (apply-partially (lambda (scale) (* 1.1 (funcall scale)))
+		     (preview-scale-from-face)))
   :custom
   (preview-auto-cache-preamble nil)
   (preview-auto-reveal t)
@@ -2495,9 +2511,8 @@ SVG previews remain an optional, slower, alternative to PNG.
   (preview-default-preamble
    '("\\RequirePackage[" ("," . preview-default-option-list)
      "]{preview}[2004/11/05]" "\\usepackage{nccmath}" "\\everydisplay{\\fleqn}"))
-  (preview-scale-function 1.2))
+  (preview-scale-function #'my-preview-scale-from-face))
 #+end_src
-
 
 *** Overleaf
 
