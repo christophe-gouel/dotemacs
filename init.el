@@ -1506,6 +1506,9 @@ available; with prefix argument ABSOLUTE, use the absolute path."
   :ensure t
   :hook (after-init . envrc-global-mode))
 
+(define-key text-mode-map (kbd "C-M-a") #'backward-paragraph)
+(define-key text-mode-map (kbd "C-M-e") #'forward-paragraph)
+
 (use-package citar
   :ensure t
   :after (org nerd-icons)

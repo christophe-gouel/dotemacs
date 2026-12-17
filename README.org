@@ -2005,6 +2005,13 @@ available; with prefix argument ABSOLUTE, use the absolute path."
 
 * Text
 
+In ~text-mode~, ~beginning-of-defun~ and ~end-of-defun~ are not well defined so we can reused their keybindings for more user-friendly bindings for ~backward-paragraph~ and ~forward-paragraph~.
+
+#+begin_src emacs-lisp
+(define-key text-mode-map (kbd "C-M-a") #'backward-paragraph)
+(define-key text-mode-map (kbd "C-M-e") #'forward-paragraph)
+#+end_src
+
 ** BibTeX
 
 #+begin_src emacs-lisp
