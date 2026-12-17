@@ -1903,8 +1903,8 @@ For use in `cdlatex-tab-hook`: run `markdown-ts-outline-cycle` on TAB outside ma
   "Restore the pixel ratio from GEOMETRY in the converter buffer."
   (setq my-preview-pixel-ratio (or (nth 3 geometry) 1.0)))
 
-(defun my-preview-retina-png (open &rest args)
-  "Call OPEN with ARGS at backing resolution for Retina PNG previews."
+(defun my-preview-render-png-at-backing-scale (open &rest args)
+  "Call OPEN with ARGS to render PNG previews at the backing scale."
   (if (and (eq preview-image-type 'png) (> my-preview-pixel-ratio 1.0))
       (let ((preview-resolution
              (cons (* my-preview-pixel-ratio (car preview-resolution))
@@ -1920,8 +1920,8 @@ For use in `cdlatex-tab-hook`: run `markdown-ts-outline-cycle` on TAB outside ma
         (apply open args))
     (apply open args)))
 
-(defun my-preview-retina-icon (icon)
-  "Set ICON to display a Retina PNG at its original logical size."
+(defun my-preview-display-png-at-logical-size (icon)
+  "Set ICON to display a high-density PNG at its logical size."
   (when (and (eq preview-image-type 'png)
              (> my-preview-pixel-ratio 1.0)
              (eq (nth 2 icon) 'png))
@@ -1932,8 +1932,8 @@ For use in `cdlatex-tab-hook`: run `markdown-ts-outline-cycle` on TAB outside ma
 (with-eval-after-load 'preview
   (advice-add 'preview-get-geometry :filter-return #'my-preview-record-pixel-ratio)
   (advice-add 'preview-set-geometry :after #'my-preview-set-pixel-ratio)
-  (advice-add 'preview-gs-open :around #'my-preview-retina-png)
-  (advice-add 'preview-create-icon :filter-return #'my-preview-retina-icon))
+  (advice-add 'preview-gs-open :around #'my-preview-render-png-at-backing-scale)
+  (advice-add 'preview-create-icon :filter-return #'my-preview-display-png-at-logical-size))
 
 (use-package preview
   :ensure nil
