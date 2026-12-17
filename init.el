@@ -1953,7 +1953,7 @@ For use in `cdlatex-tab-hook`: run `markdown-ts-outline-cycle` on TAB outside ma
   (preview-default-preamble
    '("\\RequirePackage[" ("," . preview-default-option-list)
      "]{preview}[2004/11/05]" "\\usepackage{nccmath}" "\\everydisplay{\\fleqn}"))
-  (preview-scale-function 1.2))
+  (preview-scale-function #'my-preview-scale-from-face))
 
 (defun markdown-prettify-symbols-compose-p (start end match)
   "Return non-nil when the matched symbol is in TeX math outside a table."
