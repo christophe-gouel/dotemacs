@@ -550,6 +550,7 @@ current buffer within the project or the current directory if not in a project."
         jit-lock-chunk-size 50000  ; Number of characters used for fontification
 	kill-region-dwim 'emacs-word
         large-file-warning-threshold 100000000 ; set large file threshold at 100 mb
+	load-prefer-newer t ; load newer compiled elisp files
         ring-bell-function 'ignore ; disable the bell (useful for macOS)
 	save-place-mode nil	   ; save place in files
 	set-mark-command-repeat-pop t	; repeat C-space (after C-u C-space)
@@ -1082,7 +1083,8 @@ current buffer within the project or the current directory if not in a project."
   (remove-hook 'with-editor-filter-visit-hook #'magit-commit-diff)
   :bind-keymap ("C-c g" . magit-prefix-map)
   :hook
-  (magit-diff-mode . visual-line-mode))
+  (magit-diff-mode   . visual-line-mode)
+  (magit-status-mode . visual-line-mode))
 
 (use-package git-commit
   :ensure nil                           ; ships inside the magit package
@@ -1909,14 +1911,15 @@ For use in `cdlatex-tab-hook`: run `markdown-ts-outline-cycle` on TAB outside ma
       (let ((preview-resolution
              (cons (* my-preview-pixel-ratio (car preview-resolution))
                    (* my-preview-pixel-ratio (cdr preview-resolution))))
-            ;; Lighter antialiasing keeps the higher-resolution render fast.
-            (preview-gs-options
-             (mapcar (lambda (option)
-                       (pcase option
-                         ("-dTextAlphaBits=4" "-dTextAlphaBits=2")
-                         ("-dGraphicsAlphaBits=4" "-dGraphicsAlphaBits=2")
-                         (_ option)))
-                     preview-gs-options)))
+            ;; Lighter antialiasing keeps the higher-resolution render fast. (optional: to activate if too slow)
+            ;; (preview-gs-options
+            ;;  (mapcar (lambda (option)
+            ;;            (pcase option
+            ;;              ("-dTextAlphaBits=4" "-dTextAlphaBits=2")
+            ;;              ("-dGraphicsAlphaBits=4" "-dGraphicsAlphaBits=2")
+            ;;              (_ option)))
+            ;;          preview-gs-options))
+	    )
         (apply open args))
     (apply open args)))
 
@@ -2501,7 +2504,7 @@ the function will prompt the user to select a default audio device before runnin
 
 (use-package flymake
   :custom
-  (flymake-no-changes-timeout 0.1)
+  (flymake-no-changes-timeout 1)
   (flymake-show-diagnostics-at-end-of-line 2)
   :hook
   (prog-mode)
@@ -2969,7 +2972,7 @@ buffer with C-c C-a C-a C-a ...."
   ;; :load-path "~/Documents/git_projects/code/gams-mode"
   :vc (:url "https://github.com/ShiroTakeda/gams-mode"
        :rev :newest
-       :branch "test")
+       :branch "develop")
   :defer t
   :preface
   (defun my-gams-comment-dwim (&optional arg)
@@ -3036,6 +3039,7 @@ With a region starting after column 0, use inline comments."
   (gams-mode . my-gams-setup)
   :custom
   ;; (gams-browse-url-function 'xwidget-webkit-browse-url)
+  (gams-enable-compilation-matchers t)
   (gams-browse-url-function #'appine-open-url)
   (gams-default-pop-window-height 20)
   ;; Remove the handling of parentheses by gams-mode to use other Emacs packages instead
