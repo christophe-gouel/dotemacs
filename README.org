@@ -3146,35 +3146,63 @@ Use =visual-fill-column= for text modes
   :ensure t
   :custom
   (visual-fill-column-width 100)
-  ;; Avoid Emacs from splitting buffers vertically because it thinks the buffer
-  ;; is too narrow
+  ;; Prevent Emacs from splitting windows vertically because it thinks the
+  ;; window is too narrow
   (visual-fill-column-enable-sensible-window-split t)
   :config
-  (defun my-visual-fill ()
-    "Toggle visual fill column, visual line mode, and adaptive wrap mode."
+  (defun my-visual-fill (&optional center)
+    "Enable visual fill column, visual line mode, and visual wrap prefix mode.
+Text is not centered, unless CENTER is non-nil and the buffer is not a
+polymode buffer.  `visual-line-mode' also turns off `truncate-lines'."
     (interactive)
-    (visual-line-mode 'toggle)
+    (setq-local visual-fill-column-center-text
+                (and center (not (bound-and-true-p polymode-mode))))
+    (visual-line-mode 1)
     ;; To maximize the eca-chat window, don't use visual-fill-column-mode
-    (unless (member major-mode '(eca-chat-mode))
-      (visual-fill-column-mode 'toggle))
-      ;; org-indent does not play nicely with adaptive-wrap-prefix-mode so we
-      ;; exclude the later in org
-      (unless (member major-mode '(org-mode))
-	(visual-wrap-prefix-mode 'toggle)))
+    (unless (derived-mode-p 'eca-chat-mode)
+      (visual-fill-column-mode 1)
+      (visual-fill-column-adjust))
+    ;; org-indent does not play nicely with visual-wrap-prefix-mode so we
+    ;; exclude the latter in org
+    (unless (derived-mode-p 'org-mode)
+      (visual-wrap-prefix-mode 1)))
   (defun my-center-text ()
-    "Center text in visual fill column, unless in a polymode buffer."
+    "Enable visual fill with centered text, unless in a polymode buffer."
     (interactive)
-    (unless (bound-and-true-p polymode-mode)
-      (setq-local visual-fill-column-center-text t)))
-  (defun my-uncenter-text ()
-    "Uncenter text in visual fill column."
+    (my-visual-fill t))
+  (defun my-truncate-lines ()
+    "Enable `truncate-lines' after leaving visual fill.
+Turn off `visual-fill-column-mode', `visual-wrap-prefix-mode', and
+`visual-line-mode', then truncate long lines."
     (interactive)
-    (setq-local visual-fill-column-center-text nil))
-  :bind ("C-c v" . my-visual-fill)
+    (when (bound-and-true-p visual-fill-column-mode)
+      (visual-fill-column-mode -1))
+    (when (bound-and-true-p visual-wrap-prefix-mode)
+      (visual-wrap-prefix-mode -1))
+    (when (bound-and-true-p visual-line-mode)
+      (visual-line-mode -1))
+    (toggle-truncate-lines 1))
+  (defun my-visual-line ()
+    "Enable `visual-line-mode' alone.
+Turn off `visual-fill-column-mode' and `visual-wrap-prefix-mode';
+`visual-line-mode' also turns off `truncate-lines'."
+    (interactive)
+    (when (bound-and-true-p visual-fill-column-mode)
+      (visual-fill-column-mode -1))
+    (when (bound-and-true-p visual-wrap-prefix-mode)
+      (visual-wrap-prefix-mode -1))
+    (visual-line-mode 1))
+  (defvar-keymap text-wrap-map
+    :doc "Keymap for word and text wrapping operations."
+    :name "Wrap"
+    "c" '("Center and fill"  . my-center-text)
+    "f" '("Fill"             . my-visual-fill)
+    "t" '("Truncate lines"   . my-truncate-lines)
+    "v" '("Visual line mode" . my-visual-line))
+  :bind-keymap ("C-c v" . text-wrap-map)
   :hook
-  ((bibtex-mode LaTeX-mode markdown-mode markdown-ts-mode markdown-ts-view-mode
-    org-mode agent-shell-viewport-view-mode agent-shell-viewport-edit-mode) .
-    my-visual-fill)
+  ((bibtex-mode markdown-mode agent-shell-viewport-view-mode
+    agent-shell-viewport-edit-mode) . my-visual-fill)
   ((LaTeX-mode org-mode markdown-ts-mode markdown-ts-view-mode) . my-center-text))
 #+end_src
 

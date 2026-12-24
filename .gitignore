@@ -44,3 +44,4 @@ places
 *.elc
 /tree-sitter/
 *.db
+/gams-user-data.txt
