@@ -3875,11 +3875,11 @@ With a region starting after column 0, use inline comments."
   :hook
   (gams-mode . my-gams-setup)
   :custom
-  ;; (gams-browse-url-function 'xwidget-webkit-browse-url)
   (gams-enable-compilation-matchers t)
-  (gams-browse-url-function #'appine-open-url)
+  (gams-browse-url-function #'appine-open-url) ; xwidget-webkit-browse-url
   (gams-default-pop-window-height 20)
-  ;; Remove the handling of parentheses by gams-mode to use other Emacs packages instead
+  ;; Remove the handling of parentheses by gams-mode to use other Emacs packages
+  ;; instead
   (gams-close-double-quotation-always nil)
   (gams-close-paren-always nil)
   (gams-close-single-quotation-always nil)
