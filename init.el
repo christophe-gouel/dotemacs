@@ -1600,7 +1600,7 @@ LSP completion still applies everywhere else."
     (citar-indicator-create
      :symbol (nerd-icons-faicon
               "nf-fa-circle_o"
-              :face 'nerd-icon-green)
+              :face 'nerd-icons-green)
      :function #'citar-is-cited
      :padding "  "
      :tag "is:cited"))
@@ -2960,7 +2960,7 @@ VIS has the same meaning as for `ess-eval-region'."
 	("g" . ess-view-data-goto-page)
 	;; Data manipulation
 	("s" . ess-view-data-select)
-	("u" . ess-view-data-unselect)
+	("U" . ess-view-data-unselect)
 	("f" . ess-view-data-filter)
 	("o" . ess-view-data-sort)
 	("i" . ess-view-data-slice)
