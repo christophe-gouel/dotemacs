@@ -47,8 +47,10 @@
 (when (equal window-system 'ns)
   (use-package exec-path-from-shell
     :ensure t
-    ;; :custom
-    ;; (exec-path-from-shell-arguments nil) ; Do not run an interactive shell (faster)
+    :custom
+    ;; Login but not interactive shell (faster): variables have to be set in
+    ;; .zprofile, not in .zshrc
+    (exec-path-from-shell-arguments '("-l"))
     :config
     (dolist (var '("DROPBOX" "BIBINPUTS" "BSTINPUTS" "GITHUB_TOKEN"
 		   "OPENAI_API_KEY" "ANTHROPIC_API_KEY" "INRAE_API_KEY" "ALBERT_API_KEY" "OLLAMA_API_BASE"))
