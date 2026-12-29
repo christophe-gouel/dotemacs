@@ -793,19 +793,17 @@ Use =outline-minor-faces= to use a special face for outline sections.
 
 ** Document viewers (pdf, docx, ...)
 
-#+begin_src emacs-lisp :tangle no
-(use-package doc-view
-  :if (display-graphic-p)
-  :defer t
-  :custom
-  (doc-view-ghostscript-program (executable-find "rungs")))
-#+end_src
+Use =emureader= for all the formats it supports (epub, docx, pptx, ...), except pdf, which is left to =pdf-tools=.
 
 #+begin_src emacs-lisp
 (use-package emureader
   :if (display-graphic-p)
   :ensure t
   :config
+  ;; Leave pdf files to pdf-tools. This has to be done after loading, because
+  ;; emureader registers all its formats again when it is loaded.
+  (setq auto-mode-alist
+        (delete '("\\.pdf\\'" . emureader-mode) auto-mode-alist))
   (defun my-emureader-outline-visit-page (&optional event)
     "Visit the outline entry at point, or at mouse EVENT, and close the outline."
     (interactive (list last-nonmenu-event))
@@ -825,7 +823,7 @@ Use =outline-minor-faces= to use a special face for outline sections.
                 #'my-emureader-outline-visit-page)))
 #+end_src
 
-#+begin_src emacs-lisp :tangle no
+#+begin_src emacs-lisp
 (use-package pdf-tools
   :ensure t
   :if (display-graphic-p)

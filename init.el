@@ -588,6 +588,10 @@ current buffer within the project or the current directory if not in a project."
   :if (display-graphic-p)
   :ensure t
   :config
+  ;; Leave pdf files to pdf-tools. This has to be done after loading, because
+  ;; emureader registers all its formats again when it is loaded.
+  (setq auto-mode-alist
+        (delete '("\\.pdf\\'" . emureader-mode) auto-mode-alist))
   (defun my-emureader-outline-visit-page (&optional event)
     "Visit the outline entry at point, or at mouse EVENT, and close the outline."
     (interactive (list last-nonmenu-event))
@@ -605,6 +609,29 @@ current buffer within the project or the current directory if not in a project."
     ;; On heading titles, the button keymap takes precedence over the mode map
     (keymap-set emureader-outline-mode-map "<remap> <push-button>"
                 #'my-emureader-outline-visit-page)))
+
+(use-package pdf-tools
+  :ensure t
+  :if (display-graphic-p)
+  :mode  ("\\.pdf\\'" . pdf-view-mode)
+  :bind
+  (:map pdf-view-mode-map
+	("S"       . pdf-view-roll-minor-mode)
+	("C-s"     . isearch-forward)
+	;; It is necessary to redeclare the 2 bindings below because they are overriden by consult
+	("M-g g"   . pdf-view-goto-page)
+	("M-g M-g" . pdf-view-goto-page))
+  :custom
+  (pdf-view-display-size 'fit-page)
+  (pdf-view-selection-style 'glyph)
+  :config
+  ;; Required to avoid error messages if a pdf is open before launching an org file
+  ;; (require 'org-latex-preview)
+  (pdf-loader-install))
+(use-package pdf-outline
+  :ensure nil
+  :bind
+  (:map pdf-outline-buffer-mode-map ("RET" . pdf-outline-follow-link-and-quit)))
 
 (when (equal window-system 'ns)
   (use-package appine
