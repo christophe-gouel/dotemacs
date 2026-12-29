@@ -1478,6 +1478,18 @@ available; with prefix argument ABSOLUTE, use the absolute path."
   :hook (after-init . mcp-hub-start-all-server))
 
 
+(use-package pangram
+  :vc (:url "https://github.com/benthamite/pangram")
+  :defer t
+  :config
+  (defun my/pangram-get-api-key ()
+    "Retrieve the Pangram API key from `auth-sources'."
+    (or (auth-source-pick-first-password
+         :host "chrome/pangram.com/"
+         :user "christophe.gouel@inrae.fr")
+        (user-error "Pangram API key not found in `auth-sources'")))
+  (advice-add 'pangram--get-api-key :override #'my/pangram-get-api-key))
+
 (use-package eshell-git-prompt
   :ensure t
   :defer 2

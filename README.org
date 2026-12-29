@@ -1959,6 +1959,24 @@ available; with prefix argument ABSOLUTE, use the absolute path."
 
 #+end_src
 
+*** Pangram
+
+The package only looks for the API key in the =pass= store, so =pangram--get-api-key= is overridden to get it from =auth-sources=.
+
+#+begin_src emacs-lisp
+(use-package pangram
+  :vc (:url "https://github.com/benthamite/pangram")
+  :defer t
+  :config
+  (defun my/pangram-get-api-key ()
+    "Retrieve the Pangram API key from `auth-sources'."
+    (or (auth-source-pick-first-password
+         :host "chrome/pangram.com/"
+         :user "christophe.gouel@inrae.fr")
+        (user-error "Pangram API key not found in `auth-sources'")))
+  (advice-add 'pangram--get-api-key :override #'my/pangram-get-api-key))
+#+end_src
+
 ** eshell
 
 #+begin_src emacs-lisp
