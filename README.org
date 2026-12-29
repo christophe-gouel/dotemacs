@@ -791,7 +791,7 @@ Use =outline-minor-faces= to use a special face for outline sections.
 
 ** Document viewers (pdf, docx, ...)
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle no
 (use-package doc-view
   :if (display-graphic-p)
   :defer t
@@ -800,6 +800,30 @@ Use =outline-minor-faces= to use a special face for outline sections.
 #+end_src
 
 #+begin_src emacs-lisp
+(use-package emureader
+  :if (display-graphic-p)
+  :ensure t
+  :config
+  (defun my-emureader-outline-visit-page (&optional event)
+    "Visit the outline entry at point, or at mouse EVENT, and close the outline."
+    (interactive (list last-nonmenu-event))
+    (when (mouse-event-p event)
+      (mouse-set-point event))
+    (let ((outline-window (selected-window))
+          (outline-buffer (current-buffer)))
+      ;; This selects the document window, so the outline window has to be quit explicitly
+      (emureader-outline-visit-page)
+      (when (and (window-live-p outline-window)
+                 (eq (window-buffer outline-window) outline-buffer))
+        (quit-window nil outline-window))))
+  (with-eval-after-load 'emureader-outline
+    (keymap-set emureader-outline-mode-map "RET" #'my-emureader-outline-visit-page)
+    ;; On heading titles, the button keymap takes precedence over the mode map
+    (keymap-set emureader-outline-mode-map "<remap> <push-button>"
+                #'my-emureader-outline-visit-page)))
+#+end_src
+
+#+begin_src emacs-lisp :tangle no
 (use-package pdf-tools
   :ensure t
   :if (display-graphic-p)
