@@ -1028,8 +1028,9 @@ current buffer within the project or the current directory if not in a project."
    :initial (thing-at-point 'symbol))
   ;; Disable preview for commands that can be slow
   (consult-customize
-   consult--source-bookmark consult--source-file-register
-   consult--source-recent-file consult--source-project-recent-file
+   consult-bookmark
+   consult-source-bookmark consult-source-file-register
+   consult-source-recent-file consult-source-project-recent-file
    :preview-key "M-.")
   :bind
   (;; C-x bindings in `ctl-x-map'
@@ -1174,7 +1175,7 @@ current buffer within the project or the current directory if not in a project."
   :custom
   (diff-hl-flydiff-mode 1)		; Allow diff-hl to work on the fly
   :hook
-  ((latex-mode markdown-mode markdown-ts-mode org-mode prog-mode) . diff-hl-mode)
+  ((LaTeX-mode markdown-mode markdown-ts-mode org-mode prog-mode) . diff-hl-mode)
   ;; TEMP: remove as long as issue https://github.com/dgutov/diff-hl/issues/295 is not solve
   ;; (dired-mode . diff-hl-dired-mode)
   (magit-post-refresh . diff-hl-magit-post-refresh))
@@ -2356,7 +2357,7 @@ text itself keeps its heading face."
   ;; Avoid errors when renumbering
   (add-to-list 'math-preview-tex-preprocess-functions
 	       '(lambda (x)
-		   (puthash 'string (s-replace-regexp "\\label{.+?}" "" (gethash 'string x))
+		   (puthash 'string (s-replace-regexp "\\\\label{.+?}" "" (gethash 'string x))
 			    x)) t)
   ;; Extend the recognized environments
   (add-to-list 'math-preview-tex-marks '("\\begin{align}" "\\end{align}" 0 nil nil))
@@ -3058,10 +3059,10 @@ buffer with C-c C-a C-a C-a ...."
 
 (use-package gams-mode
   ;; :ensure t
-  ;; :load-path "~/Documents/git_projects/code/gams-mode"
-  :vc (:url "https://github.com/ShiroTakeda/gams-mode"
-       :rev :newest
-       :branch "develop")
+  :load-path "~/Documents/git_projects/code/gams-mode"
+  ;; :vc (:url "https://github.com/ShiroTakeda/gams-mode"
+  ;;      :rev :newest
+  ;;      :branch "develop")
   :defer t
   :preface
   (defun my-gams-comment-dwim (&optional arg)
