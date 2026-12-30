@@ -438,8 +438,8 @@ Also refresh the dirvish WINDOW that owns the active minibuffer."
 (set-default-coding-systems 'utf-8)
 (set-terminal-coding-system 'utf-8)
 (set-keyboard-coding-system 'utf-8)
-(setopt default-buffer-file-coding-system 'utf-8-unix
-        x-select-request-type '(UTF8_STRING COMPOUND_TEXT TEXT STRING))
+(setq-default buffer-file-coding-system 'utf-8-unix)
+(setopt x-select-request-type '(UTF8_STRING COMPOUND_TEXT TEXT STRING))
 (if (equal system-type 'windows-nt)    ;; MS Windows clipboard is UTF-16LE
     (set-clipboard-coding-system 'utf-16le-dos))
 
@@ -537,7 +537,6 @@ Also refresh the dirvish WINDOW that owns the active minibuffer."
         comment-column 0 ; Prevent indentation of lines starting with one comment
 	completion-ignore-case t
 	confirm-kill-processes nil ; Prevent from asking if I want to close a running process
-        default-major-mode 'text-mode	; mode par défaut
         delete-by-moving-to-trash t   ; Sent deleted files to trash
 	delete-selection-mode t	    ; entrée efface texte sélectionné
 	exchange-point-and-mark-highlight-region nil ; Don't highlight region when exchanging point and mark
@@ -554,6 +553,7 @@ Also refresh the dirvish WINDOW that owns the active minibuffer."
 	use-short-answers t		; Replace yes or no with y or n
 	vc-follow-symlinks t        ; Follow symlinks to version controlled files without asking
 	view-read-only t)		; View read-only files in read-only mode
+(setq-default major-mode 'text-mode) ; mode par défaut
 ;; Context menu with right-click
 (when (display-graphic-p)
   (context-menu-mode))
