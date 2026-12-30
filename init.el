@@ -790,8 +790,49 @@ current buffer within the project or the current directory if not in a project."
   :ensure t
   :custom
   (casual-keybinding-primary "<f6>")
-  :hook
-  (after-init . casual-init))
+  :init
+  ;; `casual-init' loads all the modules at once, and with them org, calc,
+  ;; dired, etc. Its functions only add the setup functions below to mode
+  ;; hooks, so do it directly to load each module at the first use of its mode.
+  (pcase-dolist (`(,library ,setup . ,hooks)
+                 '(("casual-agenda"     casual-agenda-setup        org-agenda-mode-hook)
+                   ("casual-bibtex"     casual-bibtex-setup        bibtex-mode-hook)
+                   ("casual-bookmarks"  casual-bookmarks-setup     bookmark-bmenu-mode-hook)
+                   ("casual-calc"       casual-calc-setup          calc-mode-hook)
+                   ("casual-calendar"   casual-calendar-setup      calendar-mode-hook)
+                   ("casual-compile"    casual-compile-setup       compilation-mode-hook)
+                   ("casual-compile"    casual-grep-setup          grep-mode-hook)
+                   ("casual-css"        casual-css-setup           css-mode-hook)
+                   ("casual-css"        casual-css-ts-setup        css-ts-mode-hook)
+                   ("casual-csv"        casual-csv-setup           csv-mode-hook)
+                   ("casual-dired"      casual-dired-setup         dired-mode-hook)
+                   ("casual-elisp"      casual-elisp-setup         emacs-lisp-mode-hook)
+                   ("casual-eshell"     casual-eshell-setup        eshell-mode-hook)
+                   ("casual-eww"        casual-eww-setup           eww-mode-hook)
+                   ("casual-eww"        casual-eww-bookmarks-setup eww-bookmark-mode-hook)
+                   ("casual-help"       casual-help-setup          help-mode-hook)
+                   ("casual-html"       casual-html-setup          html-mode-hook)
+                   ("casual-ibuffer"    casual-ibuffer-setup       ibuffer-mode-hook)
+                   ("casual-image"      casual-image-setup         image-mode-hook)
+                   ("casual-info"       casual-info-setup          Info-mode-hook)
+                   ("casual-isearch"    casual-isearch-setup       isearch-mode-hook)
+                   ("casual-ispell"     casual-ispell-prog-setup   prog-mode-hook)
+                   ("casual-ispell"     casual-ispell-text-setup   text-mode-hook)
+                   ("casual-ispell"     casual-ispell-bibtex-setup bibtex-mode-hook)
+                   ("casual-ispell"     casual-ispell-conf-setup   conf-mode-hook)
+                   ("casual-make"       casual-make-setup          makefile-mode-hook)
+                   ("casual-man"        casual-man-setup           Man-mode-hook)
+                   ("casual-org"        casual-org-setup           org-mode-hook)
+                   ("casual-re-builder" casual-re-builder-setup    reb-mode-hook)))
+    (autoload setup library)
+    (dolist (hook hooks)
+      (add-hook hook setup)))
+  ;; Ediff needs more than a hook
+  (with-eval-after-load 'ediff
+    (casual-ediff-init))
+  :bind
+  ;; Global menu, overridden in the modes above
+  ("<f6>" . casual-editkit-main-tmenu))
 
 ;; Remove a bug appearing on Linux GTK and preventing the use of S-space (https://lists.gnu.org/archive/html/bug-gnu-emacs/2021-07/msg00071.html)
 (when (equal window-system 'pgtk)
