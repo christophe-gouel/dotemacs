@@ -230,15 +230,28 @@
             nil nil nil nil "new tab")))
     (tab-new)
     (tab-bar-rename-tab name))
+  (defvar my-tab-bar-startup-tabs
+    '((".emacs.d" . "~/.emacs.d/README.org")
+      ("notes" . "~/Inrae EcoPub Dropbox/Christophe Gouel/notes/research"))
+    "Alist of tabs created at startup and the file or folder they display.")
+  (defvar my-tab-bar-pending-tabs nil
+    "Elements of `my-tab-bar-startup-tabs' that have not been visited yet.")
+  (defun my-tab-bar-open-pending (_from-tab to-tab)
+    "Open the file or folder of TO-TAB the first time it is selected.
+For use in `tab-bar-tab-post-select-functions'."
+    (when-let* ((tab (assoc (alist-get 'name to-tab) my-tab-bar-pending-tabs)))
+      (setq my-tab-bar-pending-tabs (delq tab my-tab-bar-pending-tabs))
+      (find-file (cdr tab))))
   (defun my-tab-bar-startup ()
-    "Create my default tab-bar setup."
-    (progn (tab-create ".emacs.d")
-	   (tab-create "notes"))
-    (tab-bar-switch-to-tab ".emacs.d")
-    (find-file "~/.emacs.d/README.org")
-    (tab-bar-switch-to-tab "notes")
-    (dired "~/Inrae EcoPub Dropbox/Christophe Gouel/notes/research")
-    (tab-bar-switch-to-tab "*default*"))
+    "Create my default tab-bar setup.
+Files and folders are only opened when first switching to their tab,
+because opening them at startup would load org and dired."
+    (dolist (tab my-tab-bar-startup-tabs)
+      (tab-create (car tab)))
+    (tab-bar-switch-to-tab "*default*")
+    ;; Set last so that the tab switches above do not open anything
+    (setq my-tab-bar-pending-tabs (copy-sequence my-tab-bar-startup-tabs))
+    (add-hook 'tab-bar-tab-post-select-functions #'my-tab-bar-open-pending))
   (defun my-start-review ()
     "Start a review: create a tab, switch to it, and open the review folder."
     (interactive)
