@@ -885,14 +885,10 @@ Also refresh the dirvish WINDOW that owns the active minibuffer."
   (add-to-list 'dabbrev-ignored-buffer-modes 'pdf-view-mode)
   (add-to-list 'dabbrev-ignored-buffer-modes 'tags-table-mode))
 
-(use-package prescient
-  :ensure t
-  :config
-  (prescient-persist-mode))
-
 (use-package corfu
   :ensure t
   :custom
+  (corfu-history-mode t) ;; Sort by history (saved between sessions by `savehist-mode')
   (corfu-indexed-mode t) ;; Add an index number to the choices
   (corfu-popupinfo-mode t) ;; Open a popup with short doc
   (corfu-auto t) ;; Completion is displayed automatically
@@ -918,14 +914,6 @@ Also refresh the dirvish WINDOW that owns the active minibuffer."
  tab-always-indent 'complete
  ;; Disable Ispell completion function.
  text-mode-ispell-word-completion nil)
-
-(use-package corfu-prescient
-  :ensure t
-  :after corfu
-  :custom
-  (corfu-prescient-enable-filtering nil) ; Use prescient only for sorting, not filtering
-  :config
-  (corfu-prescient-mode))
 
 (use-package vertico
   :ensure t
@@ -965,14 +953,6 @@ Also refresh the dirvish WINDOW that owns the active minibuffer."
   :ensure nil
   :bind
   (:map vertico-map ("DEL" . vertico-directory-delete-char)))
-
-(use-package vertico-prescient
-  :ensure t
-  :after vertico
-  :hook
-  (after-init . vertico-prescient-mode)
-  :custom
-  (vertico-prescient-enable-filtering nil))
 
 (use-package orderless
   :ensure t
@@ -1255,7 +1235,7 @@ This function uses the existing proofreading capability but adjusts the prompt f
     "a" '("ask"                    . chatgpt-shell-prompt)
     "c" '("compose"                . chatgpt-shell-prompt-compose)
     "d" '("document DWIM"          . chatgpt-shell-document-dwim)
-    "e" '("copyedit"              . chatgpt-shell-copy-edit-paragraph-or-region)
+    "e" '("copyedit"               . chatgpt-shell-copyedit-paragraph-or-region)
     "i" '("quick insert"           . chatgpt-shell-quick-insert)
     "j" '("open shell"             . chatgpt-shell)
     "p" '("proofread"              . chatgpt-shell-proofread-paragraph-or-region)
