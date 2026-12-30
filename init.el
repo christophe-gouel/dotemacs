@@ -731,7 +731,10 @@ current buffer within the project or the current directory if not in a project."
 			 (mapcar #'substring-no-properties
 				 (cl-remove-if-not #'stringp kill-ring))))))
 
-(setopt initial-scratch-message nil)
+(setopt initial-scratch-message nil
+        ;; Avoid loading all the `prog-mode' tools at startup. To evaluate lisp
+        ;; in scratch, use `lisp-interaction-mode'.
+        initial-major-mode 'fundamental-mode)
 
 (setopt
   ;; Marker distance from center (don't jump to center).
@@ -1172,7 +1175,7 @@ current buffer within the project or the current directory if not in a project."
 
 (use-package diff-hl
   :ensure t
-  :custom
+  :config
   (diff-hl-flydiff-mode 1)		; Allow diff-hl to work on the fly
   :hook
   ((LaTeX-mode markdown-mode markdown-ts-mode org-mode prog-mode) . diff-hl-mode)
@@ -2863,7 +2866,7 @@ Turn off `visual-fill-column-mode' and `visual-wrap-prefix-mode';
 (use-package hl-todo
   :ensure t
   :defer 2
-  :init
+  :config
   (global-hl-todo-mode)
   :hook
   ;; Fix for auctex
@@ -3219,9 +3222,10 @@ With a region starting after column 0, use inline comments."
 
 (use-package pyvenv
   :ensure t
+  :defer t ; it loads eshell
   :custom
   (pyvenv-virtualenvwrapper-supported "ipython3")
-  :config
+  :init
   (if (equal system-type 'windows-nt)
       ;; Default virtualenv cache directory for poetry on Microsoft Windows
       (setenv "WORKON_HOME"
