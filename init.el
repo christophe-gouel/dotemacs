@@ -358,17 +358,19 @@
 
 (use-package dirvish
   :ensure t
-  :defer 2
   :init
-  (dirvish-override-dired-mode)
+  ;; Load dirvish with the first use of dired rather than at startup
+  (with-eval-after-load 'dired
+    (dirvish-override-dired-mode))
   :custom
   (dirvish-quick-access-entries
    '(("h" "~/"                          "Home")
      ("d" "~/Downloads/"                "Downloads")))
   (dirvish-mode-line-format '(:left (vc-info) :right (index)))
-  (dirvish-attributes           ; The order *MATTERS* for some attributes
-   '(vc-state subtree-state nerd-icons collapse file-size file-time)
-   dirvish-side-attributes
+  ;; The order *MATTERS* for some attributes
+  (dirvish-attributes
+   '(vc-state subtree-state nerd-icons collapse file-size file-time))
+  (dirvish-side-attributes
    '(vc-state nerd-icons collapse file-size))
   :config
   ;; TEMP: Workaround for an upstream regression (commit 5152c80a, the fix for
