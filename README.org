@@ -620,32 +620,6 @@ The =find= program included with Windows is not POSIX-compatible, so we need to 
   (wgrep-auto-save-buffer t))
 #+end_src
 
-=ripgrep= package needed to have a proper interface for =ripgrep=.
-
-#+begin_src emacs-lisp
-(use-package ripgrep
-  :ensure t
-  :bind
-  ("C-c f" . my-ripgrep-in-same-extension)
-  :config
-  (defun my-ripgrep-in-same-extension (expression)
-    "Search for EXPRESSION in files with the same extension as the
-current buffer within the project or the current directory if not in a project."
-    (interactive
-     (list
-      (read-from-minibuffer "Ripgrep search for: " (thing-at-point 'symbol))))
-    (let* ((extension (file-name-extension (buffer-file-name)))
-           (glob (if extension (concat "*." extension) "*"))
-           ;; Check if we are inside a project. If not, use `nil`.
-           (project (if (ignore-errors (project-current)) (project-current) nil))
-           ;; Use project root if in a project, otherwise use `default-directory`.
-           (root (if project (project-root project) default-directory)))
-      (ripgrep-regexp expression
-                    root
-                    (list (format "-g %s" glob)))))
-    :ensure-system-package rg)
-#+end_src
-
 ** Help
 
 #+begin_src emacs-lisp
@@ -1468,7 +1442,8 @@ Use =vertico-directory= to press =DEL= to jump back one directory instead of one
       '(("gms" "inc")
 	("R" "Rprofile")))
   :bind
-  ("M-s R" . consult-ripgrep-same-ext))
+  ("M-s R" . consult-ripgrep-same-ext)
+  :ensure-system-package rg)
 #+end_src
 
 ** embark

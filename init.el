@@ -461,28 +461,6 @@ Also refresh the dirvish WINDOW that owns the active minibuffer."
   :custom
   (wgrep-auto-save-buffer t))
 
-(use-package ripgrep
-  :ensure t
-  :bind
-  ("C-c f" . my-ripgrep-in-same-extension)
-  :config
-  (defun my-ripgrep-in-same-extension (expression)
-    "Search for EXPRESSION in files with the same extension as the
-current buffer within the project or the current directory if not in a project."
-    (interactive
-     (list
-      (read-from-minibuffer "Ripgrep search for: " (thing-at-point 'symbol))))
-    (let* ((extension (file-name-extension (buffer-file-name)))
-           (glob (if extension (concat "*." extension) "*"))
-           ;; Check if we are inside a project. If not, use `nil`.
-           (project (if (ignore-errors (project-current)) (project-current) nil))
-           ;; Use project root if in a project, otherwise use `default-directory`.
-           (root (if project (project-root project) default-directory)))
-      (ripgrep-regexp expression
-                    root
-                    (list (format "-g %s" glob)))))
-    :ensure-system-package rg)
-
 (use-package helpful
   :ensure t
   :bind
@@ -1094,7 +1072,8 @@ current buffer within the project or the current directory if not in a project."
       '(("gms" "inc")
 	("R" "Rprofile")))
   :bind
-  ("M-s R" . consult-ripgrep-same-ext))
+  ("M-s R" . consult-ripgrep-same-ext)
+  :ensure-system-package rg)
 
 (use-package embark
   :ensure t
