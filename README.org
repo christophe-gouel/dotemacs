@@ -1755,7 +1755,7 @@ I think that no it is no longer used in these packages
 (use-package gptel
   :ensure t
   :config
-  (require 'gptel-integrations) ;; Integrate with tools from mcp.el
+  ;; (require 'gptel-integrations) ;; Integrate with tools from mcp.el
   ;; LLM request options
   (setopt gptel-backend (gptel-make-gh-copilot "Copilot")
 	  gptel-model 'gpt-5.6-luna)
@@ -1854,7 +1854,7 @@ Enable automatic commits using gptel
   :hook (magit-mode . gptel-magit-install))
 #+end_src
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle no
 (use-package gptel-agent
   :vc (:url "https://github.com/karthink/gptel-agent"
        :rev :newest)
@@ -2014,7 +2014,7 @@ available; with prefix argument ABSOLUTE, use the absolute path."
 
 **** Tools
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle no
 (use-package mcp
   :ensure t
   :after gptel

@@ -1313,7 +1313,7 @@ Never replace a backslash followed by a percentage sign by a percentage sign onl
 (use-package gptel
   :ensure t
   :config
-  (require 'gptel-integrations) ;; Integrate with tools from mcp.el
+  ;; (require 'gptel-integrations) ;; Integrate with tools from mcp.el
   ;; LLM request options
   (setopt gptel-backend (gptel-make-gh-copilot "Copilot")
 	  gptel-model 'gpt-5.6-luna)
@@ -1404,12 +1404,6 @@ pending rewrite."
   :custom
   (gptel-magit-model 'claude-haiku-4.5) ; Be careful: reasonning models can lead to errors
   :hook (magit-mode . gptel-magit-install))
-
-(use-package gptel-agent
-  :vc (:url "https://github.com/karthink/gptel-agent"
-       :rev :newest)
-  :after gptel
-  :config (gptel-agent-update))         ; Read files from agents directories
 
 (use-package gptel-quick
   :vc (:url "https://github.com/karthink/gptel-quick"
@@ -1532,29 +1526,6 @@ available; with prefix argument ABSOLUTE, use the absolute path."
   (eca-chat-mode . (lambda () (setq-local show-trailing-whitespace nil)))
   (eca-chat-mode . my-eca-chat-enable-type-at-prompt)
   (eca-chat-finished . math-preview-all))
-
-(use-package mcp
-  :ensure t
-  :after gptel
-  :custom (mcp-hub-servers
-           `(("filesystem" .
-	      (:command "npx"
-	       :args ("-y" "@modelcontextprotocol/server-filesystem" "/Users/cgouel/Documents/")))
-             ("fetch" . (:command "uvx" :args ("mcp-server-fetch")))
-	     ("git" . (:command "uvx" :args ("mcp-server-git")))
-	     ("R" .
-	      (:command "R"
-	       :args ("--quiet" "--slave" "-e" "MCPR::mcpr_server()")))
-	     ("github" .
-	      (:url "https://api.githubcopilot.com/mcp/"
-	       :headers (("authorization" .
-			  ,(concat "Bearer "
-				   (auth-source-pick-first-password
-				    :host "api.github.com"
-				    ))))))))
-  :config (require 'mcp-hub)
-  :hook (after-init . mcp-hub-start-all-server))
-
 
 (use-package pangram
   :vc (:url "https://github.com/benthamite/pangram")
